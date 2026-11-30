@@ -1,51 +1,60 @@
-# Humanizer-zh：中文文本润色 Skill
+# Humanizer-zh：中文对话与文本润色 Skill
 
-编辑已有文章、评论和文档中的空话、重复及模板化表达，保留事实、确定程度和作者声音。输入是一段文字或一个文件，默认输出最终改写稿；没有问题的句子可以不改。
+Humanizer-zh 可以配置为 Codex 的全局技能。配置后，日常问答、编程和排障都沿用同一套中文表达习惯，无需每次点名。你要求润色文章、评论或文档时，助手会精简空话和重复，保留事实、确定程度和作者声音，默认只交付最终稿。
 
-这是一份由 Agent 读取执行的编辑指导，不是独立的检测程序。它不能证明文章由谁撰写，也不保证通过任何 AI 检测器。
+技能的编辑规则都在 [SKILL.md](SKILL.md)。这些规则用来改善读者的阅读体验，不能用来判定文章由谁撰写。
 
-> 2026-11-30 更新：新增对话回复规则，区分回给原讨论者和转给新读者的说明。聊天和差评保留原有语气，文件润色会说明审阅范围。详见[更新记录](CHANGELOG.md)。
+## 与原版的区别
 
-## 安装
+本仓库是 `TimeseekerKK/Humanizer-zh`。它沿用 `op7418/Humanizer-zh` 的中文规则，并选择性适配英文原作 `blader/humanizer`。以下比较分别以中文原版的 2026-09-23 修订和英文上游提交 `a32f244` 为准。[中文规则基线](https://github.com/TimeseekerKK/Humanizer-zh/blob/f4518a8eab97b8bfebc66a89d34320a89bef6930/SKILL.md) · [中文原项目](https://github.com/op7418/Humanizer-zh) · [英文上游基线](https://github.com/blader/humanizer/blob/a32f24407364c74c812b43c15926d638bee1e072/SKILL.md)
 
-### 方法一：通过 npx 一键安装（推荐）
+### 从中文原版升级后有哪些变化
+
+| 场景 | 本仓库的变化 |
+|---|---|
+| 日常对话与 Git 提交 | 原版主要用于编辑已有中文文本。本版也将表达规则用于助手自己的回复，并提供 Codex 新对话自动加载的配置。中文场景默认使用简体中文；Git 提交保留英文类型和原有 scope，描述与正文用简体中文。用户可以指定其他语言。 |
+| 回复已有讨论 | 原有 1–31 编号保留，英文原版的第 26 条适配为中文版第 32 条。回复原讨论者时可以省去对方刚提供的背景；同一段话转给未参会者时，要交代理解决定所需的原因。 |
+| 聊天、差评和文章 | 明确保留聊天简称、短句和差评的情绪强度。已有规则补充了四类常见情况：例后或段末重复总结、空泛的开场、只造悬念的标题，以及重复解释排版。 |
+| 编辑文件 | 原版已有代码、链接、标题和锚点保护。本版进一步要求整篇润色前从磁盘读取当前文件，长文件分段读到末尾，交付时说明审阅范围。只指定一节时，编辑范围限于该节。 |
+| 验证材料 | 文本案例从 18 条增至 27 条，新增原讨论回复与转发说明的成对案例、差评、产品介绍、引文、Git 提交和输出语言检查。Markdown 样例增设末节，用来检查是否漏读文件结尾。 |
+
+### 与英文原版的编辑取舍
+
+- **事实来源。** 英文上游允许在文字空泛时补入模型确信为真的具体细节。本版沿用中文原版的约束，只从原文或用户提供的材料取材。例如原文只有“新版搜索更快”，就保留这个判断，不补写缓存机制或耗时数字。
+- **改写力度。** 英文上游列出 26 个模式，并将前五项视为出现一次即可动笔的信号。本版逐处判断是否确实存在重复、歧义或文体问题，保留有意的排比、破折号和真实对比。32 条中有六条来自中文原版，专门处理多层“的”、“进行＋动词”等中文表达。
+- **粘贴文本的交付。** 英文上游默认展示初稿、残留问题和终稿。本版沿用中文原版的方式，默认只给最终稿，按要求附修改说明。作者声音匹配、区分回复读者和整篇文件审阅都能在英文上游找到对应规则。[英文工作流程](https://github.com/blader/humanizer/blob/a32f24407364c74c812b43c15926d638bee1e072/SKILL.md#how-to-work) · [本仓库更新记录](CHANGELOG.md)
+
+## 在 Codex 中全局使用
+
+1. 将本仓库根目录的 `SKILL.md` 复制到 `~/.agents/skills/humanizer-zh/SKILL.md`，缺少目录时先创建。Windows 对应位置为 `%USERPROFILE%\.agents\skills\humanizer-zh\SKILL.md`。更新手动安装的版本时，替换这份文件即可。
+2. 要让每个新对话自动使用技能，在 Codex 的用户级指令文件 `~/.codex/AGENTS.md` 末尾追加下面这段，保留已有指令。首次配置时可以新建该文件。设置了 `CODEX_HOME` 时使用该目录；若其中已有生效的 `AGENTS.override.md`，把这段追加到该文件。
+
+   ```markdown
+   ## 全局使用 humanizer-zh
+
+   每个新对话开始时，在首次作答前读取用户级 `~/.agents/skills/humanizer-zh/SKILL.md`，并在本对话的后续轮次持续应用 `humanizer-zh`。日常问答、编程和排障按用户的实际任务执行，将技能用于自己的自然语言输出；用户要求编辑材料时，再应用其中的润色流程。遵从用户指定的语言和交付格式。
+   ```
+
+3. 在其他项目新建 Codex 对话，直接提出任务。要核对实际加载情况，可在首轮的工具记录里查看是否读取了第 1 步安装的 `SKILL.md`。[Codex 全局指令说明](https://developers.openai.com/codex/guides/agents-md/)
+
+## 在 Claude Code 中安装
+
+使用 Skills CLI 安装到当前用户的 Claude Code 技能目录：
 
 ```bash
-npx skills add https://github.com/TimeseekerKK/Humanizer-zh.git
+npx skills add https://github.com/TimeseekerKK/Humanizer-zh.git --skill humanizer-zh -a claude-code -g
 ```
 
-这是最简单的安装方式，会自动将技能安装到正确的目录。
+`-a claude-code` 指定客户端，`-g` 让当前用户的各个项目都能使用。只想在当前项目使用时，去掉 `-g`。[Skills CLI 安装参数](https://github.com/vercel-labs/skills/blob/main/docs/commands.md#skills-add)
 
-### 方法二：通过 Git 克隆
+也可以用 Git 克隆到个人技能目录：
 
 ```bash
 # 克隆到 Claude Code 的 skills 目录
 git clone https://github.com/TimeseekerKK/Humanizer-zh.git ~/.claude/skills/humanizer-zh
 ```
 
-### 方法三：手动安装
-
-1. 下载本项目的 ZIP 文件或克隆到本地
-2. 将 `Humanizer-zh` 文件夹复制到 Claude Code 的 skills 目录：
-   - **macOS/Linux**: `~/.claude/skills/`
-   - **Windows**: `%USERPROFILE%\.claude\skills\`
-
-3. 确保文件夹结构如下：
-   ```
-   ~/.claude/skills/humanizer-zh/
-   ├── SKILL.md       # 技能定义文件（中文版）
-   └── README.md      # 说明文档
-   ```
-
-### 验证安装
-
-重启 Claude Code 或重新加载 skills 后，在对话中输入：
-
-```
-/humanizer-zh
-```
-
-如果安装成功，该技能将被激活。
+手动安装只需复制仓库根目录的 `SKILL.md` 到 `~/.claude/skills/humanizer-zh/SKILL.md`。Windows 对应路径为 `%USERPROFILE%\.claude\skills\humanizer-zh\SKILL.md`。在本机 Claude Code 中输入 `/humanizer-zh` 并附上待润色文本即可调用。[Claude Code 技能文档](https://code.claude.com/docs/en/skills)
 
 ## 使用
 
@@ -76,7 +85,7 @@ git clone https://github.com/TimeseekerKK/Humanizer-zh.git ~/.claude/skills/huma
 
 > 原文：该方案稳定可靠、快速响应、易于维护。
 >
-> 改写：这套方案运行稳定、响应快，也方便维护。
+> 改写：这套方案稳定可靠，响应快，也方便维护。
 
 没有补写上线时间、响应速度或维护成本。原文缺少证据，可以向作者索取，不能用润色补出数据。
 
@@ -133,14 +142,13 @@ git clone https://github.com/TimeseekerKK/Humanizer-zh.git ~/.claude/skills/huma
 
 ## 验证
 
-用 27 个文本案例核对事实、作者态度、读者背景和输出语言。另有一个多章节 Markdown 样例，可对照首、中、末段的改写并运行结构检查。操作步骤和评测范围见[测试说明](tests/README.md)。
+仓库提供 27 个文本案例，供 Agent 执行后逐条核对语义。另有一个 Markdown 样例和一个结构检查脚本。2026-11-30 的单次文件评测覆盖首、中、末三处正文，受保护内容的 8 项检查均通过。文本案例的语义核对与文件结构检查分别记录在[测试说明](tests/README.md)。
 
 ## 来源与许可
 
-- 本次同步参考 [blader/humanizer 的固定提交 a32f244](https://github.com/blader/humanizer/tree/a32f24407364c74c812b43c15926d638bee1e072)。中文版继续只使用原文或用户材料中的事实，粘贴文本默认交付最终稿。
 - [blader/humanizer v3.0.0](https://github.com/blader/humanizer/blob/v3.0.0/SKILL.md)：原项目及 A–E 分类、声音校准、文件模式的来源。
-- [Humanizer-zh PR #39](https://github.com/op7418/Humanizer-zh/pull/39)：本次修订的结构基础与中文检查点来源。
-- [Humanizer-zh PR #34](https://github.com/op7418/Humanizer-zh/pull/34)：示例保真修复的对照参考。本修订没有直接合并该分支。
+- [Humanizer-zh PR #39](https://github.com/op7418/Humanizer-zh/pull/39)：2026-09-23 中文修订采用的分类与中文检查点来源。
+- [Humanizer-zh PR #34](https://github.com/op7418/Humanizer-zh/pull/34)：2026-09-23 修订核对示例原意时的参考。
 - [hardikpandya/stop-slop](https://github.com/hardikpandya/stop-slop)：简洁表达与编辑检查的参考来源。
 - [Wikipedia: Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing)：原项目的观察来源。
 
