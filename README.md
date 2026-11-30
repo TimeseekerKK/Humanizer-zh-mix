@@ -4,14 +4,14 @@
 
 这是一份由 Agent 读取执行的编辑指导，不是独立的检测程序。它不能证明文章由谁撰写，也不保证通过任何 AI 检测器。
 
-> 2026-09-23 更新：重写了规则和示例，明确保留事实、作者立场和文体。普通的排比、破折号和连接词不再一律修改。详见 [更新记录](CHANGELOG.md)。
+> 2026-11-30 更新：新增对话回复规则，区分回给原讨论者和转给新读者的说明。聊天和差评保留原有语气，文件润色会说明审阅范围。详见[更新记录](CHANGELOG.md)。
 
 ## 安装
 
 ### 方法一：通过 npx 一键安装（推荐）
 
 ```bash
-npx skills add https://github.com/op7418/Humanizer-zh.git
+npx skills add https://github.com/TimeseekerKK/Humanizer-zh.git
 ```
 
 这是最简单的安装方式，会自动将技能安装到正确的目录。
@@ -20,7 +20,7 @@ npx skills add https://github.com/op7418/Humanizer-zh.git
 
 ```bash
 # 克隆到 Claude Code 的 skills 目录
-git clone https://github.com/op7418/Humanizer-zh.git ~/.claude/skills/humanizer-zh
+git clone https://github.com/TimeseekerKK/Humanizer-zh.git ~/.claude/skills/humanizer-zh
 ```
 
 ### 方法三：手动安装
@@ -63,6 +63,10 @@ git clone https://github.com/op7418/Humanizer-zh.git ~/.claude/skills/humanizer-
 ```
 
 只审阅时说明“给出建议，不修改文件”。有作者样本时可一并提供，Skill 会借鉴表达习惯，但不会把样本中的经历、数据或观点搬入原文。
+
+整篇润色会先从磁盘通读当前文件，也可以指定只处理某一节。完成后会说明实际审阅范围和未覆盖的部分。
+
+中文对话、面向中文读者的产物或项目要求中文输出时，默认使用简体中文。整理 Git 提交消息时保留英文类型、原有 scope 和技术标识符，标题描述与正文使用简体中文。可以指定其他输出语言。
 
 ## 改写示例
 
@@ -113,7 +117,7 @@ git clone https://github.com/op7418/Humanizer-zh.git ~/.claude/skills/humanizer-
 
 ## 模式目录
 
-保留 31 个检查点，沿用 PR #39 的 A–F 分类，便于对照。这是编辑问题清单，不是作者身份检测标准。
+共 32 个检查点。A–F 沿用 PR #39 的分类和编号，G 用于有上下文的对话回复。
 
 | 分类 | 检查点 |
 |---|---|
@@ -121,17 +125,19 @@ git clone https://github.com/op7418/Humanizer-zh.git ~/.claude/skills/humanizer-
 | B：公式化节奏（6–11） | 强凑三段式、重复开头、万能破折号、限定堆叠、生造复合词、被动与缺主语 |
 | C：拔高与借权威（12–18） | 空泛高频词、意义拔高、模糊关联、句尾拔高、宣传语、权威背书、复杂系动词 |
 | D：公式化排版（19–21） | 无效粗体、装饰性标题、引号和标点 |
-| E：聊天与草稿残留（22–25） | 客服腔、重复免责与猜测填充、首句复读标题、编辑过程残留 |
+| E：聊天与草稿残留（22–25） | 客服腔、重复免责与猜测填充、首句复读标题、编写过程与排版说明 |
 | F：中文补充检查（26–31） | 长定语、“进行＋动词”、被字句堆叠、四字词排比、万能背景、套话收尾 |
+| G：对话回复（32） | 回复中重复对方已知的背景 |
 
 每条包括修改条件、前后示例和保留边界，详见 [SKILL.md](SKILL.md)。
 
 ## 验证
 
-[测试说明](tests/README.md)包含 18 个短文本案例、一个 Markdown 文件样例和结构检查脚本。本次更新还做了旧版与修订版的长文对照，检查数字、条件、归因、作者态度和文件结构。单次、有限样例不能代表所有模型和文体；不能用字数下降或模型自评分证明效果。
+用 27 个文本案例核对事实、作者态度、读者背景和输出语言。另有一个多章节 Markdown 样例，可对照首、中、末段的改写并运行结构检查。操作步骤和评测范围见[测试说明](tests/README.md)。
 
 ## 来源与许可
 
+- 本次同步参考 [blader/humanizer 的固定提交 a32f244](https://github.com/blader/humanizer/tree/a32f24407364c74c812b43c15926d638bee1e072)。中文版继续只使用原文或用户材料中的事实，粘贴文本默认交付最终稿。
 - [blader/humanizer v3.0.0](https://github.com/blader/humanizer/blob/v3.0.0/SKILL.md)：原项目及 A–E 分类、声音校准、文件模式的来源。
 - [Humanizer-zh PR #39](https://github.com/op7418/Humanizer-zh/pull/39)：本次修订的结构基础与中文检查点来源。
 - [Humanizer-zh PR #34](https://github.com/op7418/Humanizer-zh/pull/34)：示例保真修复的对照参考。本修订没有直接合并该分支。
