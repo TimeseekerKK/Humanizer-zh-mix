@@ -1,18 +1,18 @@
-# Humanizer-zh：中文对话与文本润色 Skill
+# Humanizer-zh_clearly：中文对话与文本润色 Skill
 
-Humanizer-zh 可以配置为 Codex 的全局技能。配置后，日常问答、编程和排障都沿用同一套中文表达习惯，无需每次点名。你要求润色文章、评论或文档时，助手会精简空话和重复，保留事实、确定程度和作者声音，默认只交付最终稿。
+`Humanizer-zh_clearly` 用于中文对话和文本润色，调用标识为 `humanizer-zh-clearly`。润色时保留事实、确定程度和作者声音，粘贴原文默认只交付最终稿。在本机安装后，可以在 Codex 或 Claude Code 对话中指定技能。希望 Codex 在每个新对话中都采用这套表达习惯时，还需添加用户级指令。
 
 技能的编辑规则都在 [SKILL.md](SKILL.md)。这些规则用来改善读者的阅读体验，不能用来判定文章由谁撰写。
 
 ## 与原版的区别
 
-本仓库是 `TimeseekerKK/Humanizer-zh`。它沿用 `op7418/Humanizer-zh` 的中文规则，并选择性适配英文原作 `blader/humanizer`。以下比较分别以中文原版的 2026-09-23 修订和英文上游提交 `a32f244` 为准。[中文规则基线](https://github.com/TimeseekerKK/Humanizer-zh/blob/f4518a8eab97b8bfebc66a89d34320a89bef6930/SKILL.md) · [中文原项目](https://github.com/op7418/Humanizer-zh) · [英文上游基线](https://github.com/blader/humanizer/blob/a32f24407364c74c812b43c15926d638bee1e072/SKILL.md)
+本仓库是 `TimeseekerKK/Humanizer-zh_clearly`。它沿用 `op7418/Humanizer-zh` 的中文规则，并选择性适配英文原作 `blader/humanizer`。以下比较分别以中文原版的 2026-09-23 修订和英文上游提交 `a32f244` 为准。[中文规则基线](https://github.com/TimeseekerKK/Humanizer-zh_clearly/blob/f4518a8eab97b8bfebc66a89d34320a89bef6930/SKILL.md) · [中文原项目](https://github.com/op7418/Humanizer-zh) · [英文上游基线](https://github.com/blader/humanizer/blob/a32f24407364c74c812b43c15926d638bee1e072/SKILL.md)
 
 ### 从中文原版升级后有哪些变化
 
 | 场景 | 本仓库的变化 |
 |---|---|
-| 日常对话与 Git 提交 | 原版主要用于编辑已有中文文本。本版也将表达规则用于助手自己的回复，并提供 Codex 新对话自动加载的配置。中文场景默认使用简体中文；Git 提交保留英文类型和原有 scope，描述与正文用简体中文。用户可以指定其他语言。 |
+| 日常对话与 Git 提交 | 原版主要用于编辑已有中文文本。本版也将表达规则用于助手自己的回复，并给出让 Codex 在新对话中读取技能的用户级指令示例。中文场景默认使用简体中文。Git 提交保留英文类型和原有 scope，描述与正文用简体中文。用户可以指定其他语言。 |
 | 回复已有讨论 | 原有 1–31 编号保留，英文原版的第 26 条适配为中文版第 32 条。回复原讨论者时可以省去对方刚提供的背景；同一段话转给未参会者时，要交代理解决定所需的原因。 |
 | 聊天、差评和文章 | 明确保留聊天简称、短句和差评的情绪强度。已有规则补充了四类常见情况：例后或段末重复总结、空泛的开场、只造悬念的标题，以及重复解释排版。 |
 | 编辑文件 | 原版已有代码、链接、标题和锚点保护。本版进一步要求整篇润色前从磁盘读取当前文件，长文件分段读到末尾，交付时说明审阅范围。只指定一节时，编辑范围限于该节。 |
@@ -26,56 +26,71 @@ Humanizer-zh 可以配置为 Codex 的全局技能。配置后，日常问答、
 
 ## 在 Codex 中全局使用
 
-1. 将本仓库根目录的 `SKILL.md` 复制到 `~/.agents/skills/humanizer-zh/SKILL.md`，缺少目录时先创建。Windows 对应位置为 `%USERPROFILE%\.agents\skills\humanizer-zh\SKILL.md`。更新手动安装的版本时，替换这份文件即可。
-2. 要让每个新对话自动使用技能，在 Codex 的用户级指令文件 `~/.codex/AGENTS.md` 末尾追加下面这段，保留已有指令。首次配置时可以新建该文件。设置了 `CODEX_HOME` 时使用该目录；若其中已有生效的 `AGENTS.override.md`，把这段追加到该文件。
+用户级安装目录为 `~/.agents/skills/Humanizer-zh_clearly/`，其中 `~` 是当前用户的主目录。如果只给一个项目使用，安装到该项目的 `.agents/skills/Humanizer-zh_clearly/`。将以下两个文件复制到安装目录，保留 `agents/` 子目录。[Codex 技能目录与调用方式](https://developers.openai.com/codex/skills/)
 
-   ```markdown
-   ## 全局使用 humanizer-zh
+| 仓库文件 | 用途 |
+|---|---|
+| [SKILL.md](SKILL.md) | 声明调用标识 `humanizer-zh-clearly`，包含完整的中文表达和润色规则。 |
+| [agents/openai.yaml](agents/openai.yaml) | 将 Codex 界面中的显示名设为 `Humanizer-zh_clearly`。 |
 
-   每个新对话开始时，在首次作答前读取用户级 `~/.agents/skills/humanizer-zh/SKILL.md`，并在本对话的后续轮次持续应用 `humanizer-zh`。日常问答、编程和排障按用户的实际任务执行，将技能用于自己的自然语言输出；用户要求编辑材料时，再应用其中的润色流程。遵从用户指定的语言和交付格式。
-   ```
+**从旧名升级。** 如果此前手动安装了本仓库的 `humanizer-zh`，先把原安装目录改名为 `Humanizer-zh_clearly`，再复制上表中的新版文件。如果已配置全局加载，请用下方示例替换原有的“全局使用 humanizer-zh”一节。已保存的提示词中，显式调用也要从 `$humanizer-zh` 改成 `$humanizer-zh-clearly`。
 
-3. 在其他项目新建 Codex 对话，直接提出任务。要核对实际加载情况，可在首轮的工具记录里查看是否读取了第 1 步安装的 `SKILL.md`。[Codex 全局指令说明](https://developers.openai.com/codex/guides/agents-md/)
+**按需使用。** 在 Codex CLI 或 IDE 扩展的对话输入框中键入 `$`，选择 `Humanizer-zh_clearly`，再写任务。例如：
+
+```text
+$humanizer-zh-clearly 润色这句产品说明，只给最终稿：本次更新充分彰显了团队对创新的追求，新增了 CSV 导出。
+```
+
+Codex 也可以根据任务与技能描述的匹配情况自行选用。要让它在每个新对话中都遵循这套表达规则，请使用上面的**用户级**安装位置，并配置下一步。
+
+**每个新对话都使用。** 将下面这段追加到 `~/.codex/AGENTS.md`，保留已有指令。设置了 `CODEX_HOME` 时，在该目录中编辑。如果同一目录有非空的 `AGENTS.override.md`，把指令写入这个优先读取的文件。[Codex 全局指令与优先级](https://developers.openai.com/codex/guides/agents-md/)
+
+```markdown
+## 全局使用 Humanizer-zh_clearly
+
+每个新对话开始时，在首次作答前读取用户级 `~/.agents/skills/Humanizer-zh_clearly/SKILL.md`，并在本对话的后续轮次持续应用 `humanizer-zh-clearly`。日常问答、编程和排障按用户的实际任务执行，将技能用于自己的自然语言输出；用户要求编辑材料时，再应用其中的润色流程。遵从用户指定的语言和交付格式。
+```
+
+保存后，在另一个项目新建本地 Codex 对话，询问“当前有哪些关于中文回复的全局指令？”。这可以核对新对话是否收到了上述要求。要确认某次对话实际读取了技能正文，可在该次对话的工具记录中核对 `SKILL.md` 的读取路径。
 
 ## 在 Claude Code 中安装
 
-使用 Skills CLI 安装到当前用户的 Claude Code 技能目录：
+已安装 Node.js、npm 和 Git 时，可从包含新版 `SKILL.md` 的本地仓库根目录运行以下命令，为当前用户安装：
 
-```bash
-npx skills add https://github.com/TimeseekerKK/Humanizer-zh.git --skill humanizer-zh -a claude-code -g
+```sh
+npx skills add . --skill humanizer-zh-clearly -a claude-code -g --copy
 ```
 
-`-a claude-code` 指定客户端，`-g` 让当前用户的各个项目都能使用。只想在当前项目使用时，去掉 `-g`。[Skills CLI 安装参数](https://github.com/vercel-labs/skills/blob/main/docs/commands.md#skills-add)
+从 GitHub 安装时，先确认仓库默认分支的 `SKILL.md` 已声明新标识，再运行：
 
-也可以用 Git 克隆到个人技能目录：
-
-```bash
-# 克隆到 Claude Code 的 skills 目录
-git clone https://github.com/TimeseekerKK/Humanizer-zh.git ~/.claude/skills/humanizer-zh
+```sh
+npx skills add TimeseekerKK/Humanizer-zh_clearly --skill humanizer-zh-clearly -a claude-code -g --copy
 ```
 
-手动安装只需复制仓库根目录的 `SKILL.md` 到 `~/.claude/skills/humanizer-zh/SKILL.md`。Windows 对应路径为 `%USERPROFILE%\.claude\skills\humanizer-zh\SKILL.md`。在本机 Claude Code 中输入 `/humanizer-zh` 并附上待润色文本即可调用。[Claude Code 技能文档](https://code.claude.com/docs/en/skills)
+`--skill` 后面填 [SKILL.md](SKILL.md) 声明的技能名 `humanizer-zh-clearly`。只想给一个项目安装，就在该项目根目录运行同一命令并去掉 `-g`。`--copy` 使用文件副本，适合直接检查安装内容。[Skills CLI 参数](https://github.com/vercel-labs/skills/blob/main/docs/commands.md#skills-add)
+
+也可以手动复制仓库根目录的 `SKILL.md`。个人安装的目标是 `~/.claude/skills/humanizer-zh-clearly/SKILL.md`，项目安装的目标是 `.claude/skills/humanizer-zh-clearly/SKILL.md`。个人目录供本机的 Claude Code 会话使用。[Claude Code 技能目录](https://code.claude.com/docs/en/skills#choose-where-skills-load)
+
+安装后，在 **Claude Code 对话输入框**中输入下面一行。输入 `/humanizer-zh-clearly` 时也可以在命令菜单中核对技能名。[Claude Code 技能调用](https://code.claude.com/docs/en/skills)
+
+```text
+/humanizer-zh-clearly 润色这条反馈，保留原来的语气：重启也试了，还是卡。真烦。
+```
 
 ## 使用
 
-粘贴文本：
+选中技能后，直接写清处理对象和交付要求。配置了 Codex 全局指令后，也可以直接发送这些请求：
 
-```text
-请用 humanizer-zh 润色下面的文章，保留技术评论的语气：
-[原文]
-```
+| 你想做什么 | 对话中可以这样写 |
+|---|---|
+| 润色粘贴的文本 | 请润色下面这段，保留技术评论的语气，只给最终稿。（在下一行粘贴原文） |
+| 修改项目文件 | 请直接修改 `article.md`，只润色“部署”一节的正文，保留标题和命令。 |
+| 只审阅文件 | 请审阅 `article.md`，指出重复或含糊的段落，给出建议，保留原文件。 |
+| 草拟 Git 提交消息 | 请根据暂存区的实际改动拟一条提交消息，使用英文类型前缀，描述用简体中文。 |
 
-编辑文件：
+文件示例中的 `article.md` 需要换成当前工作区里实际可读的路径。整篇润色时，技能要求先读完文件，并在交付时说明审阅范围。可以另附作者样本，供助手参考句长、用词和语气。
 
-```text
-请用 humanizer-zh 润色 article.md 中的正文。
-```
-
-只审阅时说明“给出建议，不修改文件”。有作者样本时可一并提供，Skill 会借鉴表达习惯，但不会把样本中的经历、数据或观点搬入原文。
-
-整篇润色会先从磁盘通读当前文件，也可以指定只处理某一节。完成后会说明实际审阅范围和未覆盖的部分。
-
-中文对话、面向中文读者的产物或项目要求中文输出时，默认使用简体中文。整理 Git 提交消息时保留英文类型、原有 scope 和技术标识符，标题描述与正文使用简体中文。可以指定其他输出语言。
+中文对话、面向中文读者的产物或项目要求中文输出时，默认使用简体中文。Git 提交消息保留英文类型前缀、已有 scope 和技术标识符，描述与正文用简体中文。用户明确指定其他语言时遵从其要求。
 
 ## 改写示例
 
