@@ -1,12 +1,12 @@
-# Humanizer-zh_clearly：中文对话与文本润色 Skill
+# Humanizer-zh-mix：中文对话与文本润色 Skill
 
-`Humanizer-zh_clearly` 用于中文对话和文本润色，调用标识为 `humanizer-zh-clearly`。润色时保留事实、确定程度和作者声音，粘贴原文默认只交付最终稿。在本机安装后，可以在 Codex 或 Claude Code 对话中指定技能。希望 Codex 在每个新对话中都采用这套表达习惯时，还需添加用户级指令。
+`Humanizer-zh-mix` 用于中文对话和文本润色，调用标识为 `humanizer-zh-mix`。润色时保留事实、确定程度和作者声音，粘贴原文默认只交付最终稿。在本机安装后，可以在 Codex 或 Claude Code 对话中指定技能。希望 Codex 在每个新对话中都采用这套表达习惯时，还需添加用户级指令。
 
 技能的编辑规则都在 [SKILL.md](SKILL.md)。这些规则用来改善读者的阅读体验，不能用来判定文章由谁撰写。
 
 ## 与原版的区别
 
-本仓库是 `TimeseekerKK/Humanizer-zh_clearly`。它沿用 `op7418/Humanizer-zh` 的中文规则，并选择性适配英文原作 `blader/humanizer`。以下比较分别以中文原版的 2026-09-23 修订和英文上游提交 `a32f244` 为准。[中文规则基线](https://github.com/TimeseekerKK/Humanizer-zh_clearly/blob/f4518a8eab97b8bfebc66a89d34320a89bef6930/SKILL.md) · [中文原项目](https://github.com/op7418/Humanizer-zh) · [英文上游基线](https://github.com/blader/humanizer/blob/a32f24407364c74c812b43c15926d638bee1e072/SKILL.md)
+本仓库是 `TimeseekerKK/Humanizer-zh-mix`。它沿用 `op7418/Humanizer-zh` 的中文规则，并选择性适配英文原作 `blader/humanizer`。以下比较分别以中文原版的 2026-09-23 修订和英文上游提交 `a32f244` 为准。[中文规则基线](https://github.com/TimeseekerKK/Humanizer-zh-mix/blob/f4518a8eab97b8bfebc66a89d34320a89bef6930/SKILL.md) · [中文原项目](https://github.com/op7418/Humanizer-zh) · [英文上游基线](https://github.com/blader/humanizer/blob/a32f24407364c74c812b43c15926d638bee1e072/SKILL.md)
 
 ### 从中文原版升级后有哪些变化
 
@@ -26,19 +26,19 @@
 
 ## 在 Codex 中全局使用
 
-用户级安装目录为 `~/.agents/skills/Humanizer-zh_clearly/`，其中 `~` 是当前用户的主目录。如果只给一个项目使用，安装到该项目的 `.agents/skills/Humanizer-zh_clearly/`。将以下两个文件复制到安装目录，保留 `agents/` 子目录。[Codex 技能目录与调用方式](https://developers.openai.com/codex/skills/)
+用户级安装目录为 `~/.agents/skills/Humanizer-zh-mix/`，其中 `~` 是当前用户的主目录。如果只给一个项目使用，安装到该项目的 `.agents/skills/Humanizer-zh-mix/`。将以下两个文件复制到安装目录，保留 `agents/` 子目录。[Codex 技能目录与调用方式](https://developers.openai.com/codex/skills/)
 
 | 仓库文件 | 用途 |
 |---|---|
-| [SKILL.md](SKILL.md) | 声明调用标识 `humanizer-zh-clearly`，包含完整的中文表达和润色规则。 |
-| [agents/openai.yaml](agents/openai.yaml) | 将 Codex 界面中的显示名设为 `Humanizer-zh_clearly`。 |
+| [SKILL.md](SKILL.md) | 声明调用标识 `humanizer-zh-mix`，包含完整的中文表达和润色规则。 |
+| [agents/openai.yaml](agents/openai.yaml) | 将 Codex 界面中的显示名设为 `Humanizer-zh-mix`。 |
 
-**从旧名升级。** 如果此前手动安装了本仓库的 `humanizer-zh`，先把原安装目录改名为 `Humanizer-zh_clearly`，再复制上表中的新版文件。如果已配置全局加载，请用下方示例替换原有的“全局使用 humanizer-zh”一节。已保存的提示词中，显式调用也要从 `$humanizer-zh` 改成 `$humanizer-zh-clearly`。
+**从旧名升级。** 如果此前手动安装过本仓库的 `humanizer-zh`，请将原安装目录改名为 `Humanizer-zh-mix`，再复制上表中的两个文件。如果配置过全局加载，用下方示例替换原有的技能指令。已保存的提示词中，将 `$humanizer-zh` 更新为 `$humanizer-zh-mix`。
 
-**按需使用。** 在 Codex CLI 或 IDE 扩展的对话输入框中键入 `$`，选择 `Humanizer-zh_clearly`，再写任务。例如：
+**按需使用。** 在 Codex CLI 或 IDE 扩展的对话输入框中键入 `$`，选择 `Humanizer-zh-mix`，再写任务。例如：
 
 ```text
-$humanizer-zh-clearly 润色这句产品说明，只给最终稿：本次更新充分彰显了团队对创新的追求，新增了 CSV 导出。
+$humanizer-zh-mix 润色这句产品说明，只给最终稿：本次更新充分彰显了团队对创新的追求，新增了 CSV 导出。
 ```
 
 Codex 也可以根据任务与技能描述的匹配情况自行选用。要让它在每个新对话中都遵循这套表达规则，请使用上面的**用户级**安装位置，并配置下一步。
@@ -46,9 +46,9 @@ Codex 也可以根据任务与技能描述的匹配情况自行选用。要让�
 **每个新对话都使用。** 将下面这段追加到 `~/.codex/AGENTS.md`，保留已有指令。设置了 `CODEX_HOME` 时，在该目录中编辑。如果同一目录有非空的 `AGENTS.override.md`，把指令写入这个优先读取的文件。[Codex 全局指令与优先级](https://developers.openai.com/codex/guides/agents-md/)
 
 ```markdown
-## 全局使用 Humanizer-zh_clearly
+## 全局使用 Humanizer-zh-mix
 
-每个新对话开始时，在首次作答前读取用户级 `~/.agents/skills/Humanizer-zh_clearly/SKILL.md`，并在本对话的后续轮次持续应用 `humanizer-zh-clearly`。日常问答、编程和排障按用户的实际任务执行，将技能用于自己的自然语言输出；用户要求编辑材料时，再应用其中的润色流程。遵从用户指定的语言和交付格式。
+每个新对话开始时，在首次作答前读取用户级 `~/.agents/skills/Humanizer-zh-mix/SKILL.md`，并在本对话的后续轮次持续应用 `humanizer-zh-mix`。日常问答、编程和排障按用户的实际任务执行，将技能用于自己的自然语言输出；用户要求编辑材料时，再应用其中的润色流程。遵从用户指定的语言和交付格式。
 ```
 
 保存后，在另一个项目新建本地 Codex 对话，询问“当前有哪些关于中文回复的全局指令？”。这可以核对新对话是否收到了上述要求。要确认某次对话实际读取了技能正文，可在该次对话的工具记录中核对 `SKILL.md` 的读取路径。
@@ -58,23 +58,23 @@ Codex 也可以根据任务与技能描述的匹配情况自行选用。要让�
 已安装 Node.js、npm 和 Git 时，可从包含新版 `SKILL.md` 的本地仓库根目录运行以下命令，为当前用户安装：
 
 ```sh
-npx skills add . --skill humanizer-zh-clearly -a claude-code -g --copy
+npx skills add . --skill humanizer-zh-mix -a claude-code -g --copy
 ```
 
 从 GitHub 安装时，先确认仓库默认分支的 `SKILL.md` 已声明新标识，再运行：
 
 ```sh
-npx skills add TimeseekerKK/Humanizer-zh_clearly --skill humanizer-zh-clearly -a claude-code -g --copy
+npx skills add TimeseekerKK/Humanizer-zh-mix --skill humanizer-zh-mix -a claude-code -g --copy
 ```
 
-`--skill` 后面填 [SKILL.md](SKILL.md) 声明的技能名 `humanizer-zh-clearly`。只想给一个项目安装，就在该项目根目录运行同一命令并去掉 `-g`。`--copy` 使用文件副本，适合直接检查安装内容。[Skills CLI 参数](https://github.com/vercel-labs/skills/blob/main/docs/commands.md#skills-add)
+`--skill` 后面填 [SKILL.md](SKILL.md) 声明的技能名 `humanizer-zh-mix`。只想给一个项目安装，就在该项目根目录运行同一命令并去掉 `-g`。`--copy` 使用文件副本，适合直接检查安装内容。[Skills CLI 参数](https://github.com/vercel-labs/skills/blob/main/docs/commands.md#skills-add)
 
-也可以手动复制仓库根目录的 `SKILL.md`。个人安装的目标是 `~/.claude/skills/humanizer-zh-clearly/SKILL.md`，项目安装的目标是 `.claude/skills/humanizer-zh-clearly/SKILL.md`。个人目录供本机的 Claude Code 会话使用。[Claude Code 技能目录](https://code.claude.com/docs/en/skills#choose-where-skills-load)
+也可以手动复制仓库根目录的 `SKILL.md`。个人安装的目标是 `~/.claude/skills/humanizer-zh-mix/SKILL.md`，项目安装的目标是 `.claude/skills/humanizer-zh-mix/SKILL.md`。个人目录供本机的 Claude Code 会话使用。[Claude Code 技能目录](https://code.claude.com/docs/en/skills#choose-where-skills-load)
 
-安装后，在 **Claude Code 对话输入框**中输入下面一行。输入 `/humanizer-zh-clearly` 时也可以在命令菜单中核对技能名。[Claude Code 技能调用](https://code.claude.com/docs/en/skills)
+安装后，在 **Claude Code 对话输入框**中输入下面一行。输入 `/humanizer-zh-mix` 时也可以在命令菜单中核对技能名。[Claude Code 技能调用](https://code.claude.com/docs/en/skills)
 
 ```text
-/humanizer-zh-clearly 润色这条反馈，保留原来的语气：重启也试了，还是卡。真烦。
+/humanizer-zh-mix 润色这条反馈，保留原来的语气：重启也试了，还是卡。真烦。
 ```
 
 ## 使用
