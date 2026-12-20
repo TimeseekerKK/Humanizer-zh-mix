@@ -6,7 +6,7 @@
 
 ## 与原版的区别
 
-本仓库是 `TimeseekerKK/Humanizer-zh-mix`。它沿用 `op7418/Humanizer-zh` 的中文规则，并选择性适配英文原作 `blader/humanizer`。以下比较分别以中文原版的 2026-09-23 修订和英文上游提交 `a32f244` 为准。[中文规则基线](https://github.com/TimeseekerKK/Humanizer-zh-mix/blob/f4518a8eab97b8bfebc66a89d34320a89bef6930/SKILL.md) · [中文原项目](https://github.com/op7418/Humanizer-zh) · [英文上游基线](https://github.com/blader/humanizer/blob/a32f24407364c74c812b43c15926d638bee1e072/SKILL.md)
+本仓库是 `TimeseekerKK/Humanizer-zh-mix`。它沿用 `op7418/Humanizer-zh` 的中文规则，并选择性适配英文原作 `blader/humanizer`。以下比较分别以中文原版的 2026-09-23 修订和英文上游提交 `a32f244` 为准。2026-12-20 又从英文上游 v5.0.2（`772ddef`）选取了引语保护、长度限制等少量规则，详见[更新记录](CHANGELOG.md)。[中文规则基线](https://github.com/TimeseekerKK/Humanizer-zh-mix/blob/f4518a8eab97b8bfebc66a89d34320a89bef6930/SKILL.md) · [中文原项目](https://github.com/op7418/Humanizer-zh) · [英文上游基线](https://github.com/blader/humanizer/blob/a32f24407364c74c812b43c15926d638bee1e072/SKILL.md)
 
 ### 从中文原版升级后有哪些变化
 
